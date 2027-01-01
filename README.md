@@ -21,3 +21,21 @@ Then visit `http://localhost:8000`.
 - Log out to return to the authentication screen.
 
 This is a front-end demo; passwords are stored in browser local storage and should not be used in production.
+
+## Firebase Realtime Database setup
+
+1. Create or open a Firebase project and enable Realtime Database.
+2. Add a web app in Firebase Console.
+3. Copy its `firebaseConfig` values into `firebase-config.js`.
+4. Use demo rules only while testing:
+
+```json
+{
+  "rules": {
+    ".read": true,
+    ".write": true
+  }
+}
+```
+
+These public rules allow anyone to read or change the database and are not suitable for production. This demo does not use Firebase Authentication.

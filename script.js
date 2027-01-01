@@ -20,6 +20,35 @@ const rememberInput = document.getElementById("remember");
 const forgotPassword = document.getElementById("forgotPassword");
 
 let mode = "login";
+let database = null;
+
+function isFirebaseConfigured() {
+  return Boolean(
+    window.firebase &&
+    window.firebaseConfig &&
+    window.firebaseConfig.apiKey &&
+    window.firebaseConfig.databaseURL &&
+    !window.firebaseConfig.apiKey.startsWith("YOUR_") &&
+    !window.firebaseConfig.databaseURL.includes("YOUR_PROJECT")
+  );
+}
+
+try {
+  if (isFirebaseConfigured()) {
+    firebase.initializeApp(window.firebaseConfig);
+    database = firebase.database();
+  }
+} catch {
+  database = null;
+}
+
+async function hashPassword(password) {
+  const bytes = new TextEncoder().encode(password);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+}
 
 function setMode(nextMode) {
   mode = nextMode;
@@ -152,48 +181,75 @@ authForm.addEventListener("submit", (event) => {
   submitButton.setAttribute("aria-busy", "true");
   submitText.textContent = mode === "signup" ? "Creating account..." : "Logging in...";
 
-  window.setTimeout(() => {
+  handleFirebaseSubmit(email, password).finally(resetSubmitButton);
+});
+
+async function handleFirebaseSubmit(email, password) {
+  if (!database) {
+    setFormMessage("Firebase is not configured. Add your web config in firebase-config.js.", "info");
+    return;
+  }
+
+  const normalizedEmail = email.toLowerCase();
+
+  try {
     if (mode === "signup") {
       const name = nameInput.value.trim();
-      try {
-        localStorage.setItem(
-          "nimbus_user",
-          JSON.stringify({ name, email: email.toLowerCase(), password })
-        );
-        signIn(name);
-      } catch {
-        setFormMessage("We couldn't save your account in this browser.");
-      } finally {
-        resetSubmitButton();
+      const existing = await database
+        .ref("users")
+        .orderByChild("email")
+        .equalTo(normalizedEmail)
+        .once("value");
+
+      if (existing.exists()) {
+        setFormMessage("An account with this email already exists.");
+        return;
       }
+
+      const passwordHash = await hashPassword(password);
+      await database.ref("users").push({
+        name,
+        email: normalizedEmail,
+        passwordHash,
+        createdAt: firebase.database.ServerValue.TIMESTAMP
+      });
+      signIn(name);
       return;
     }
 
-    try {
-      const saved = localStorage.getItem("nimbus_user");
-      if (!saved) {
-        setFormMessage("No account found. Create an account to get started.");
-        return;
-      }
+    const passwordHash = await hashPassword(password);
+    const snapshot = await database
+      .ref("users")
+      .orderByChild("email")
+      .equalTo(normalizedEmail)
+      .once("value");
 
-      const user = JSON.parse(saved);
-      if (!user || typeof user.email !== "string" || typeof user.password !== "string") {
-        setFormMessage("Saved account data is unavailable. Please create a new account.");
-        return;
-      }
-      if (user.email.toLowerCase() !== email.toLowerCase() || user.password !== password) {
-        setFormMessage("Email or password is incorrect.");
-        return;
-      }
-
-      signIn(typeof user.name === "string" ? user.name : "friend");
-    } catch {
-      setFormMessage("Saved account data is unavailable. Please create a new account.");
-    } finally {
-      resetSubmitButton();
+    if (!snapshot.exists()) {
+      setFormMessage("Email or password is incorrect.");
+      return;
     }
-  }, 450);
-});
+
+    let matchedUser = null;
+    snapshot.forEach((child) => {
+      const user = child.val();
+      if (user.passwordHash === passwordHash) matchedUser = user;
+    });
+
+    if (!matchedUser) {
+      setFormMessage("Email or password is incorrect.");
+      return;
+    }
+
+    signIn(typeof matchedUser.name === "string" ? matchedUser.name : "friend");
+  } catch (error) {
+    const denied = error && (error.code === "PERMISSION_DENIED" || /permission/i.test(error.message || ""));
+    setFormMessage(
+      denied
+        ? "Database access was denied. Enable demo read/write rules."
+        : "Could not connect to Firebase. Check the database URL and internet connection."
+    );
+  }
+}
 
 function resetSubmitButton() {
   submitButton.disabled = false;
