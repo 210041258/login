@@ -2,6 +2,8 @@
 
 Nimbus is a small browser-based login and sign-up demo built with HTML, CSS, and vanilla JavaScript. It uses Firebase Realtime Database for its demo user records and browser storage to remember the signed-in name.
 
+**Version:** 1.0
+
 ## Features
 
 - Login and sign-up forms with client-side validation.
@@ -31,21 +33,61 @@ Firebase and Google Fonts are loaded from their CDNs, so those features require 
 
 The app displays a configuration message when Firebase is missing or cannot be initialized. Do not enable unrestricted public database access to make the demo work: anyone could read or modify user records.
 
-## How it connects
+## Architecture and application-layer benefits
 
 ```mermaid
-flowchart LR
-    HTML["index.html"] --> CSS["styles.css"]
-    HTML --> SDK["Firebase compat SDK"]
-    HTML --> CONFIG["firebase-config.js"]
-    HTML --> JS["script.js"]
-    CONFIG --> JS
-    SDK --> JS
-    JS -->|"query and create demo user records"| RTDB["Firebase Realtime Database"]
-    JS --> CRYPTO["Web Crypto API"]
-    JS --> SESSION["sessionStorage"]
-    JS -->|"when Remember me is selected"| LOCAL["localStorage"]
+flowchart TB
+    USER(["User"])
+
+    subgraph PRESENTATION["Presentation layer"]
+        UI["index.html + styles.css<br/>Responsive login, sign-up, and dashboard"]
+    end
+
+    subgraph APPLICATION["Application layer - script.js"]
+        APP["Nimbus v1.0"]
+        VALIDATE["Form validation<br/>Catches missing or malformed input"]
+        MODES["Login and sign-up flow<br/>Keeps both actions in one interface"]
+        REQUEST["Request state control<br/>Prevents mode changes and duplicate submits while waiting"]
+        FEEDBACK["Field errors and status messages<br/>Explains what the user should correct"]
+        TOGGLE["Password visibility toggle<br/>Lets users verify what they typed"]
+        SESSION_FLOW["Session and dashboard flow<br/>Restores the demo view and supports logout"]
+
+        APP --> VALIDATE
+        APP --> MODES
+        APP --> REQUEST
+        APP --> FEEDBACK
+        APP --> TOGGLE
+        APP --> SESSION_FLOW
+    end
+
+    subgraph SERVICES["Browser and cloud connections"]
+        SDK["Firebase compat SDK"]
+        CONFIG["firebase-config.js"]
+        RTDB[("Firebase Realtime Database<br/>Demo user records")]
+        CRYPTO["Web Crypto API<br/>SHA-256 digest"]
+        SESSION["sessionStorage<br/>Current browser session"]
+        LOCAL["localStorage<br/>Remember-me preference"]
+    end
+
+    USER --> UI
+    UI -->|"form actions and displayed state"| APP
+    SDK --> APP
+    CONFIG --> APP
+    VALIDATE --> MODES
+    MODES -->|"look up and create records"| RTDB
+    MODES --> CRYPTO
+    SESSION_FLOW --> SESSION
+    SESSION_FLOW -->|"when Remember me is selected"| LOCAL
+    VALIDATE --> FEEDBACK
+    REQUEST --> FEEDBACK
+    SESSION_FLOW -->|"show dashboard or return to login"| UI
 ```
+
+### What the application layer does
+
+The application layer is the JavaScript between the interface and the browser/Firebase services. It validates and normalizes form values, selects the login or sign-up flow, coordinates the database calls, and updates the interface with progress, errors, or the dashboard. This separation keeps presentation markup and styling independent from authentication-demo behavior.
+
+The benefits shown in the diagram are practical usability and maintainability improvements: validation catches common input mistakes early; one shared flow supports both account actions; request locking avoids accidental changes while a request is pending; feedback makes errors actionable; and the session flow ties sign-in, remember-me, dashboard, and logout together. These are client-side conveniences, not security controls.
 
 ## Authentication flow
 
