@@ -8,6 +8,7 @@
   --line: #e8eaf1;
   --surface: #ffffff;
   --canvas: #f6f7fb;
+  --card-shadow: 0 24px 70px rgba(35, 39, 67, 0.09), 0 3px 12px rgba(35, 39, 67, 0.035);
   --danger: #d84c63;
   --success: #2f936e;
 }
@@ -57,7 +58,7 @@ a:focus-visible {
   min-height: 100vh;
   display: grid;
   grid-template-columns: minmax(340px, 43%) minmax(420px, 57%);
-  background: var(--surface);
+  background: #f7f8fc;
 }
 
 .brand-panel {
@@ -111,6 +112,11 @@ a:focus-visible {
   font-weight: 800;
   letter-spacing: -0.5px;
   text-decoration: none;
+  transition: opacity 160ms ease;
+}
+
+.brand:hover {
+  opacity: 0.86;
 }
 
 .brand-mark {
@@ -119,6 +125,15 @@ a:focus-visible {
   height: 30px;
   display: inline-block;
   transform: rotate(-8deg);
+}
+
+.brand-copy .eyebrow {
+  width: fit-content;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 999px;
+  padding: 9px 12px;
+  background: rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(8px);
 }
 
 .brand-mark span {
@@ -239,14 +254,19 @@ a:focus-visible {
   display: grid;
   place-items: center;
   min-height: 100vh;
-  padding: 48px clamp(32px, 7vw, 112px);
+  padding: 48px clamp(32px, 6vw, 88px);
   background:
-    radial-gradient(circle at 92% 8%, rgba(105, 87, 217, 0.035), transparent 24%),
-    var(--surface);
+    radial-gradient(ellipse at 85% 5%, rgba(105, 87, 217, 0.065), transparent 32%),
+    linear-gradient(145deg, #fbfbfe, #f4f5fa);
 }
 
 .auth-card {
-  width: min(430px, 100%);
+  width: min(500px, 100%);
+  border: 1px solid rgba(232, 234, 241, 0.9);
+  border-radius: 24px;
+  padding: clamp(28px, 3.5vw, 42px);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: var(--card-shadow);
   animation: card-enter 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -271,6 +291,16 @@ a:focus-visible {
   text-wrap: balance;
 }
 
+.auth-header h2::after {
+  content: "";
+  display: block;
+  width: 34px;
+  height: 3px;
+  margin-top: 14px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--purple), #ab9ff0);
+}
+
 .auth-header > p:last-child {
   margin: 9px 0 0;
   color: var(--muted);
@@ -283,9 +313,9 @@ a:focus-visible {
   grid-template-columns: 1fr 1fr;
   margin-bottom: 24px;
   padding: 4px;
-  border: 1px solid #eceef4;
+  border: 1px solid #e9eaf2;
   border-radius: 11px;
-  background: #f7f8fb;
+  background: #f5f6fa;
 }
 
 .tab {
@@ -304,7 +334,11 @@ a:focus-visible {
 .tab.active {
   color: var(--ink);
   background: #fff;
-  box-shadow: 0 3px 12px rgba(31, 35, 58, 0.08);
+  box-shadow: 0 2px 6px rgba(31, 35, 58, 0.055), 0 1px 2px rgba(31, 35, 58, 0.04);
+}
+
+.tab:not(.active):hover {
+  color: var(--muted-strong);
 }
 
 .field {
@@ -353,6 +387,12 @@ a:focus-visible {
   background: #fff;
   font-size: 14px;
   transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+.field input:disabled {
+  color: #8991a3;
+  background: #f6f7fa;
+  cursor: wait;
 }
 
 .field input:hover {
@@ -473,6 +513,10 @@ a:focus-visible {
     var(--purple);
 }
 
+.checkbox-label:hover {
+  color: var(--ink);
+}
+
 .submit-button {
   width: 100%;
   height: 54px;
@@ -488,6 +532,11 @@ a:focus-visible {
   font-size: 14px;
   font-weight: 800;
   transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+
+.submit-button:disabled {
+  box-shadow: none;
+  transform: none;
 }
 
 .submit-button:hover:not(:disabled) {
@@ -562,7 +611,7 @@ a:focus-visible {
   align-items: center;
   justify-content: space-between;
   padding: 0 clamp(20px, 5vw, 72px);
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.86);
   box-shadow: 0 4px 18px rgba(35, 39, 67, 0.025);
   backdrop-filter: blur(10px);
 }
@@ -643,7 +692,7 @@ a:focus-visible {
   gap: 16px;
   padding: 24px;
   background: #fff;
-  box-shadow: 0 14px 34px rgba(39, 43, 73, 0.055);
+  box-shadow: 0 14px 34px rgba(39, 43, 73, 0.05);
   transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
   animation: card-enter 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -725,7 +774,7 @@ a:focus-visible {
 
 @media (max-width: 980px) {
   .auth-page {
-    grid-template-columns: minmax(300px, 38%) minmax(410px, 62%);
+    grid-template-columns: minmax(250px, 38%) minmax(0, 62%);
   }
 
   .brand-panel {
@@ -741,11 +790,11 @@ a:focus-visible {
   }
 
   .form-panel {
-    padding-inline: 48px;
+    padding-inline: clamp(24px, 4vw, 40px);
   }
 }
 
-@media (max-width: 680px) {
+@media (max-width: 780px) {
   .auth-page {
     display: block;
   }
@@ -776,6 +825,18 @@ a:focus-visible {
     min-height: calc(100vh - 190px);
     align-items: start;
     padding: 32px 20px 48px;
+    background:
+      radial-gradient(ellipse at 100% 0, rgba(105, 87, 217, 0.055), transparent 42%),
+      #fff;
+  }
+
+  .auth-card {
+    width: min(430px, 100%);
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
   }
 
   .auth-header {
@@ -883,7 +944,7 @@ a:focus-visible {
   }
 }
 
-@media (max-height: 620px) and (max-width: 680px) {
+@media (max-height: 620px) and (max-width: 780px) {
   .brand-panel {
     min-height: 112px;
   }
