@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nimbus - Welcome</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="auth-page">
+      <section class="brand-panel" aria-label="Nimbus introduction">
+        <a class="brand" href="#" aria-label="Nimbus home">
+          <span class="brand-mark" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </span>
+          <span>Nimbus</span>
+        </a>
+
+        <div class="brand-copy">
+          <p class="eyebrow">Workspace, simplified</p>
+          <h1>Everything you need, in one calm place.</h1>
+          <p>Plan projects, share ideas, and keep your team moving forward.</p>
+        </div>
+
+        <div class="orbit-art" aria-hidden="true">
+          <span class="orbit orbit-one"></span>
+          <span class="orbit orbit-two"></span>
+          <span class="orbit orbit-three"></span>
+          <span class="planet planet-one"></span>
+          <span class="planet planet-two"></span>
+          <span class="planet planet-three"></span>
+        </div>
+      </section>
+
+      <section class="form-panel">
+        <div class="auth-card">
+          <div class="auth-header">
+            <p class="auth-kicker" id="authKicker">Welcome back</p>
+            <h2 id="authTitle">Log in to your account</h2>
+            <p id="authSubtitle">Enter your details to continue.</p>
+          </div>
+
+          <div class="tabs" role="tablist" aria-label="Authentication mode">
+            <button class="tab active" id="loginTab" type="button" role="tab" aria-selected="true">Log in</button>
+            <button class="tab" id="signupTab" type="button" role="tab" aria-selected="false">Sign up</button>
+          </div>
+
+          <form id="authForm" novalidate>
+            <div class="field signup-only">
+              <label for="name">Full name</label>
+              <input id="name" name="name" type="text" autocomplete="name" placeholder="Alex Morgan" />
+              <span class="error" id="nameError"></span>
+            </div>
+
+            <div class="field">
+              <label for="email">Email address</label>
+              <input id="email" name="email" type="email" autocomplete="email" placeholder="alex@example.com" />
+              <span class="error" id="emailError"></span>
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <label for="password">Password</label>
+                <button class="text-button login-only" id="forgotPassword" type="button">Forgot password?</button>
+              </div>
+              <div class="password-wrap">
+                <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" />
+                <button class="password-toggle" id="passwordToggle" type="button" aria-label="Show password">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2.7 12s3.4-5.5 9.3-5.5 9.3 5.5 9.3 5.5-3.4 5.5-9.3 5.5S2.7 12 2.7 12Z"></path>
+                    <circle cx="12" cy="12" r="2.5"></circle>
+                  </svg>
+                </button>
+              </div>
+              <span class="error" id="passwordError"></span>
+            </div>
+
+            <div class="form-row login-only">
+              <label class="checkbox-label">
+                <input id="remember" type="checkbox" />
+                <span class="checkbox"></span>
+                Remember me
+              </label>
+            </div>
+
+            <button class="submit-button" id="submitButton" type="submit">
+              <span id="submitText">Log in</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </button>
+
+            <p class="form-message" id="formMessage" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <section class="dashboard" id="dashboard" aria-hidden="true">
+      <nav class="dashboard-nav">
+        <a class="brand dashboard-brand" href="#">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span>Nimbus</span>
+        </a>
+        <button class="logout-button" id="logoutButton" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10 17l5-5-5-5M15 12H3M15 4h3a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-3"></path>
+          </svg>
+          Log out
+        </button>
+      </nav>
+
+      <main class="dashboard-main">
+        <p class="eyebrow">Your workspace</p>
+        <h1>Good to see you, <span id="userName">friend</span>.</h1>
+        <p class="dashboard-subtitle">You're signed in and ready to go.</p>
+
+        <div class="stats-grid">
+          <article class="stat-card">
+            <span class="stat-icon purple" aria-hidden="true">✓</span>
+            <div><strong>12</strong><span>Tasks completed</span></div>
+          </article>
+          <article class="stat-card">
+            <span class="stat-icon orange" aria-hidden="true">◷</span>
+            <div><strong>4</strong><span>Active projects</span></div>
+          </article>
+          <article class="stat-card">
+            <span class="stat-icon blue" aria-hidden="true">◎</span>
+            <div><strong>8</strong><span>Team members</span></div>
+          </article>
+        </div>
+      </main>
+    </section>
+
+    <script src="script.js"></script>
+  </body>
+</html>
