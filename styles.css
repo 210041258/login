@@ -8,9 +8,12 @@
   --line: #e8eaf1;
   --surface: #ffffff;
   --canvas: #f6f7fb;
-  --card-shadow: 0 24px 70px rgba(35, 39, 67, 0.09), 0 3px 12px rgba(35, 39, 67, 0.035);
+  --card-shadow:
+    0 30px 80px rgba(35, 39, 67, 0.11),
+    0 8px 24px rgba(35, 39, 67, 0.055);
   --danger: #d84c63;
   --success: #2f936e;
+  color-scheme: light;
 }
 
 * {
@@ -19,7 +22,9 @@
 
 html {
   min-width: 320px;
+  min-height: 100%;
   background: var(--canvas);
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -27,15 +32,29 @@ body {
   min-width: 320px;
   min-height: 100vh;
   color: var(--ink);
-  font-family: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  background: var(--canvas);
+  font-family: "DM Sans", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background:
+    radial-gradient(circle at 50% -20%, rgba(105, 87, 217, 0.025), transparent 38%),
+    var(--canvas);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+}
+
+::selection {
+  color: #fff;
+  background: rgba(105, 87, 217, 0.78);
 }
 
 button,
 input {
   font: inherit;
+}
+
+button,
+a,
+input {
+  -webkit-tap-highlight-color: transparent;
 }
 
 button {
