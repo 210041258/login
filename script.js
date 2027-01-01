@@ -21,6 +21,7 @@ const forgotPassword = document.getElementById("forgotPassword");
 
 let mode = "login";
 let database = null;
+let firebaseInitializationFailed = false;
 
 function isFirebaseConfigured() {
   return Boolean(
@@ -40,6 +41,7 @@ try {
   }
 } catch {
   database = null;
+  firebaseInitializationFailed = true;
 }
 
 async function hashPassword(password) {
@@ -51,6 +53,7 @@ async function hashPassword(password) {
 }
 
 function setMode(nextMode) {
+  if (submitButton.disabled || !["login", "signup"].includes(nextMode)) return;
   mode = nextMode;
   const isSignup = mode === "signup";
 
@@ -132,6 +135,22 @@ function validate() {
   return valid;
 }
 
+function setSubmitting(isSubmitting) {
+  authForm.querySelectorAll("input, button").forEach((control) => {
+    control.disabled = isSubmitting;
+  });
+  loginTab.disabled = isSubmitting;
+  signupTab.disabled = isSubmitting;
+  submitButton.classList.toggle("loading", isSubmitting);
+  submitButton.setAttribute("aria-busy", String(isSubmitting));
+
+  if (isSubmitting) {
+    submitText.textContent = mode === "signup" ? "Creating account..." : "Logging in...";
+  } else {
+    submitText.textContent = mode === "signup" ? "Create account" : "Log in";
+  }
+}
+
 function handleTabKeydown(event) {
   if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
   event.preventDefault();
@@ -151,6 +170,7 @@ passwordToggle.addEventListener("click", () => {
   passwordToggle.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
   passwordToggle.setAttribute("aria-pressed", String(isHidden));
 });
+passwordToggle.setAttribute("aria-pressed", "false");
 
 forgotPassword.addEventListener("click", () => {
   setFormMessage("Password reset instructions would be sent to your email.", "info");
@@ -167,38 +187,44 @@ forgotPassword.addEventListener("click", () => {
   });
 });
 
-authForm.addEventListener("submit", (event) => {
+authForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!validate()) {
     authForm.querySelector(".invalid")?.focus();
     return;
   }
 
-  const email = emailInput.value.trim();
+  const submittedMode = mode;
+  const name = nameInput.value.trim();
+  const email = emailInput.value.trim().toLowerCase();
   const password = passwordInput.value;
-  submitButton.disabled = true;
-  submitButton.classList.add("loading");
-  submitButton.setAttribute("aria-busy", "true");
-  submitText.textContent = mode === "signup" ? "Creating account..." : "Logging in...";
+  const remember = submittedMode === "login" && rememberInput.checked;
+  setSubmitting(true);
 
-  handleFirebaseSubmit(email, password).finally(resetSubmitButton);
+  try {
+    await handleFirebaseSubmit(submittedMode, name, email, password, remember);
+  } finally {
+    setSubmitting(false);
+  }
 });
 
-async function handleFirebaseSubmit(email, password) {
+async function handleFirebaseSubmit(submittedMode, name, email, password, remember) {
   if (!database) {
-    setFormMessage("Firebase is not configured. Add your web config in firebase-config.js.", "info");
+    setFormMessage(
+      firebaseInitializationFailed
+        ? "Firebase couldn't be initialized. Check the SDK and configuration, then refresh."
+        : "Firebase is not configured. Add your web config in firebase-config.js.",
+      "info"
+    );
     return;
   }
 
-  const normalizedEmail = email.toLowerCase();
-
   try {
-    if (mode === "signup") {
-      const name = nameInput.value.trim();
+    if (submittedMode === "signup") {
       const existing = await database
         .ref("users")
         .orderByChild("email")
-        .equalTo(normalizedEmail)
+        .equalTo(email)
         .once("value");
 
       if (existing.exists()) {
@@ -209,11 +235,11 @@ async function handleFirebaseSubmit(email, password) {
       const passwordHash = await hashPassword(password);
       await database.ref("users").push({
         name,
-        email: normalizedEmail,
+        email,
         passwordHash,
         createdAt: firebase.database.ServerValue.TIMESTAMP
       });
-      signIn(name);
+      signIn(name, remember);
       return;
     }
 
@@ -221,7 +247,7 @@ async function handleFirebaseSubmit(email, password) {
     const snapshot = await database
       .ref("users")
       .orderByChild("email")
-      .equalTo(normalizedEmail)
+      .equalTo(email)
       .once("value");
 
     if (!snapshot.exists()) {
@@ -240,26 +266,18 @@ async function handleFirebaseSubmit(email, password) {
       return;
     }
 
-    signIn(typeof matchedUser.name === "string" ? matchedUser.name : "friend");
+    signIn(typeof matchedUser.name === "string" ? matchedUser.name : "friend", remember);
   } catch (error) {
     const denied = error && (error.code === "PERMISSION_DENIED" || /permission/i.test(error.message || ""));
     setFormMessage(
       denied
         ? "Database access was denied. Enable demo read/write rules."
-        : "Could not connect to Firebase. Check the database URL and internet connection."
+        : "Could not complete the request. Check your connection and try again."
     );
   }
 }
 
-function resetSubmitButton() {
-  submitButton.disabled = false;
-  submitButton.classList.remove("loading");
-  submitButton.removeAttribute("aria-busy");
-  submitText.textContent = mode === "signup" ? "Create account" : "Log in";
-}
-
-function signIn(name) {
-  const remember = rememberInput.checked;
+function signIn(name, remember) {
   try {
     sessionStorage.setItem("nimbus_session", name);
     if (remember) {
@@ -282,17 +300,21 @@ function showDashboard(name) {
 }
 
 logoutButton.addEventListener("click", () => {
+  let storageUnavailable = false;
   try {
     sessionStorage.removeItem("nimbus_session");
     localStorage.removeItem("nimbus_remember");
   } catch {
-    // The UI will still return to the login screen.
+    storageUnavailable = true;
   }
   dashboard.classList.remove("active");
   dashboard.setAttribute("aria-hidden", "true");
   authPage.classList.remove("hidden");
   authForm.reset();
   setMode("login");
+  if (storageUnavailable) {
+    setFormMessage("You were logged out, but this browser couldn't clear the saved session.");
+  }
 });
 
 let existingSession = null;
