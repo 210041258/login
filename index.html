@@ -82,11 +82,18 @@
             </div>
 
             <div class="form-row login-only">
-              <label class="checkbox-label">
+              <label class="checkbox-label" for="remember">
                 <input id="remember" type="checkbox" />
-                <span class="checkbox"></span>
-                Remember me
+                <span class="checkbox" aria-hidden="true"></span>
+                <span>Remember me</span>
               </label>
+              <span class="secure-label">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 3l7 3v5c0 4.6-3 8.4-7 9.8C8 20.4 5 16.6 5 12V6l7-3Z"></path>
+                  <path d="M9.5 12l1.7 1.7 3.3-3.4"></path>
+                </svg>
+                Secure login
+              </span>
             </div>
 
             <button class="submit-button" id="submitButton" type="submit">
@@ -94,32 +101,71 @@
               <span class="arrow" aria-hidden="true">→</span>
             </button>
 
+            <div class="auth-divider login-only" aria-hidden="true">
+              <span></span>
+              <p>or continue with</p>
+              <span></span>
+            </div>
+
+            <div class="social-actions login-only" aria-label="Alternative login options">
+              <button class="social-button" type="button" data-provider="Google">
+                <span class="provider-mark google-mark" aria-hidden="true">G</span>
+                Google
+              </button>
+              <button class="social-button" type="button" data-provider="Microsoft">
+                <span class="provider-mark microsoft-mark" aria-hidden="true">M</span>
+                Microsoft
+              </button>
+            </div>
+
             <p class="form-message" id="formMessage" role="status" aria-live="polite"></p>
+
+            <p class="auth-switch">
+              <span id="authSwitchText">New to Nimbus?</span>
+              <button class="text-button" id="authSwitchButton" type="button">Create an account</button>
+            </p>
           </form>
+
+          <p class="legal-copy">
+            By continuing, you agree to our <a href="#terms">Terms</a> and <a href="#privacy">Privacy Policy</a>.
+          </p>
         </div>
       </section>
     </main>
 
     <section class="dashboard" id="dashboard" aria-hidden="true">
-      <nav class="dashboard-nav">
-        <a class="brand dashboard-brand" href="#">
+      <nav class="dashboard-nav" aria-label="Dashboard navigation">
+        <a class="brand dashboard-brand" href="#" aria-label="Nimbus home">
           <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
           <span>Nimbus</span>
         </a>
-        <button class="logout-button" id="logoutButton" type="button">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M10 17l5-5-5-5M15 12H3M15 4h3a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-3"></path>
-          </svg>
-          Log out
-        </button>
+        <div class="dashboard-actions">
+          <button class="notification-button" type="button" aria-label="Notifications">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"></path>
+            </svg>
+            <span class="notification-dot" aria-hidden="true"></span>
+          </button>
+          <button class="logout-button" id="logoutButton" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M10 17l5-5-5-5M15 12H3M15 4h3a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-3"></path>
+            </svg>
+            Log out
+          </button>
+        </div>
       </nav>
 
       <main class="dashboard-main">
-        <p class="eyebrow">Your workspace</p>
-        <h1>Good to see you, <span id="userName">friend</span>.</h1>
-        <p class="dashboard-subtitle">You're signed in and ready to go.</p>
+        <header class="dashboard-heading">
+          <div>
+            <p class="eyebrow">Your workspace</p>
+            <h1>Good to see you, <span id="userName">friend</span>.</h1>
+            <p class="dashboard-subtitle">You're signed in and ready to go.</p>
+          </div>
+          <time class="dashboard-date" datetime="2025-01-01">Monday, January 1</time>
+        </header>
 
-        <div class="stats-grid">
+        <div class="stats-grid" aria-label="Workspace summary">
           <article class="stat-card">
             <span class="stat-icon purple" aria-hidden="true">✓</span>
             <div><strong>12</strong><span>Tasks completed</span></div>
@@ -133,12 +179,168 @@
             <div><strong>8</strong><span>Team members</span></div>
           </article>
         </div>
+
+        <section class="workspace-panel" aria-labelledby="workspaceTitle">
+          <header>
+            <div>
+              <p class="panel-kicker">Overview</p>
+              <h2 id="workspaceTitle">This week</h2>
+            </div>
+            <button class="panel-button" type="button">View all activity</button>
+          </header>
+          <div class="activity-list">
+            <article><span class="activity-dot purple-dot"></span><p><strong>Project review</strong><span>Design team · 10:30 AM</span></p></article>
+            <article><span class="activity-dot orange-dot"></span><p><strong>Website launch</strong><span>3 tasks remaining</span></p></article>
+            <article><span class="activity-dot blue-dot"></span><p><strong>Team check-in</strong><span>Starts in 45 minutes</span></p></article>
+          </div>
+        </section>
       </main>
     </section>
+
+    <dialog class="auth-dialog" id="authDialog" aria-labelledby="dialogTitle">
+      <form method="dialog">
+        <button class="dialog-close" value="close" aria-label="Close password recovery">×</button>
+        <p class="auth-kicker">Account recovery</p>
+        <h2 id="dialogTitle">Reset your password</h2>
+        <p>Enter your email and we'll send you a secure reset link.</p>
+        <label for="recoveryEmail">Email address</label>
+        <input id="recoveryEmail" type="email" autocomplete="email" placeholder="alex@example.com" />
+        <button class="submit-button dialog-submit" id="sendResetButton" type="submit" value="reset">Send reset link</button>
+      </form>
+    </dialog>
+
+    <div class="toast" id="authToast" role="status" aria-live="polite" aria-hidden="true">
+      <span class="toast-icon" aria-hidden="true">✓</span>
+      <p id="toastText">You're all set.</p>
+    </div>
+
+    <noscript>
+      <p class="noscript-message">Nimbus requires JavaScript to manage authentication.</p>
+    </noscript>
+
+    <style>
+      :root {
+        --nimbus-page-gap: clamp(18px, 2.5vw, 36px);
+        --nimbus-card-gap: clamp(12px, 1.4vw, 20px);
+      }
+
+      .auth-page,
+      .dashboard-main {
+        gap: var(--nimbus-page-gap);
+        min-width: 0;
+      }
+
+      .brand-panel,
+      .form-panel,
+      .auth-card,
+      .dashboard-main,
+      .workspace-panel {
+        min-width: 0;
+      }
+
+      .auth-card,
+      .workspace-panel,
+      .stats-grid,
+      .activity-list {
+        gap: var(--nimbus-card-gap);
+      }
+
+      .orbit-art {
+        contain: layout paint;
+        isolation: isolate;
+        transform: translate3d(var(--orbit-x, 0), var(--orbit-y, 0), 0);
+      }
+
+      .orbit,
+      .planet {
+        pointer-events: none;
+        backface-visibility: hidden;
+      }
+
+      @media (max-width: 900px) {
+        :root { --nimbus-page-gap: 14px; --nimbus-card-gap: 10px; }
+        .dashboard-nav,
+        .dashboard-heading,
+        .stats-grid,
+        .workspace-panel header {
+          gap: 12px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          scroll-behavior: auto !important;
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
 
     <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
     <script src="firebase-config.js"></script>
     <script src="script.js"></script>
+    <script>
+      (() => {
+        const root = document.documentElement;
+        const orbit = document.querySelector(".orbit-art");
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+        let frame = 0;
+
+        root.classList.add("js-enhanced");
+
+        const setOrbitPosition = (event) => {
+          if (!orbit || reduceMotion.matches) return;
+          if (frame) cancelAnimationFrame(frame);
+          frame = requestAnimationFrame(() => {
+            const rect = orbit.getBoundingClientRect();
+            const x = Math.max(-8, Math.min(8, ((event.clientX - rect.left) / rect.width - 0.5) * 16));
+            const y = Math.max(-6, Math.min(6, ((event.clientY - rect.top) / rect.height - 0.5) * 12));
+            orbit.style.setProperty("--orbit-x", `${x.toFixed(2)}px`);
+            orbit.style.setProperty("--orbit-y", `${y.toFixed(2)}px`);
+            frame = 0;
+          });
+        };
+
+        const resetOrbitPosition = () => {
+          if (!orbit) return;
+          orbit.style.setProperty("--orbit-x", "0px");
+          orbit.style.setProperty("--orbit-y", "0px");
+        };
+
+        orbit?.addEventListener("pointermove", setOrbitPosition, { passive: true });
+        orbit?.addEventListener("pointerleave", resetOrbitPosition);
+
+        const dateElement = document.querySelector(".dashboard-date");
+        if (dateElement) {
+          const now = new Date();
+          dateElement.dateTime = now.toISOString().slice(0, 10);
+          dateElement.textContent = new Intl.DateTimeFormat(undefined, {
+            weekday: "long",
+            month: "long",
+            day: "numeric"
+          }).format(now);
+        }
+
+        document.querySelectorAll('[role="tablist"] [role="tab"]').forEach((tab, index, tabs) => {
+          tab.addEventListener("keydown", (event) => {
+            if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+            event.preventDefault();
+
+            let nextIndex;
+            if (event.key === "Home") nextIndex = 0;
+            else if (event.key === "End") nextIndex = tabs.length - 1;
+            else {
+              const direction = event.key === "ArrowRight" ? 1 : -1;
+              nextIndex = (index + direction + tabs.length) % tabs.length;
+            }
+
+            tabs[nextIndex].focus();
+            tabs[nextIndex].click();
+          });
+        });
+      })();
+    </script>
   </body>
 </html>

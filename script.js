@@ -172,18 +172,49 @@ passwordToggle.addEventListener("click", () => {
 });
 passwordToggle.setAttribute("aria-pressed", "false");
 
-forgotPassword.addEventListener("click", () => {
-  setFormMessage("Password reset instructions would be sent to your email.", "info");
+forgotPassword.addEventListener("click", async () => {
+  clearErrors();
+  const email = emailInput.value.trim().toLowerCase();
+
+  if (!email) {
+    showError("email", "Enter your email address to reset your password.");
+    emailInput.focus();
+    return;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    showError("email", "Enter a valid email address.");
+    emailInput.focus();
+    return;
+  }
+
+  if (!window.firebase || typeof firebase.auth !== "function") {
+    setFormMessage("Password reset requires Firebase Authentication to be loaded.", "info");
+    return;
+  }
+
+  try {
+    await firebase.auth().sendPasswordResetEmail(email);
+    setFormMessage("Password reset instructions were sent to your email.", "info");
+  } catch (error) {
+    const safeResponse = error && (error.code === "auth/user-not-found" || error.code === "auth/invalid-email");
+    setFormMessage(
+      safeResponse
+        ? "If an account exists for this email, reset instructions will be sent."
+        : "Could not send reset instructions. Check your connection and try again.",
+      "info"
+    );
+  }
 });
 
 ["name", "email", "password"].forEach((field) => {
   const input = document.getElementById(field);
   input.addEventListener("input", () => {
-    if (!input.classList.contains("invalid")) return;
-    input.classList.remove("invalid");
-    input.removeAttribute("aria-invalid");
-    input.removeAttribute("aria-describedby");
-    document.getElementById(`${field}Error`).textContent = "";
+    if (input.classList.contains("invalid")) {
+      input.classList.remove("invalid");
+      input.removeAttribute("aria-invalid");
+      input.removeAttribute("aria-describedby");
+      document.getElementById(`${field}Error`).textContent = "";
+    }
   });
 });
 
@@ -219,6 +250,11 @@ async function handleFirebaseSubmit(submittedMode, name, email, password, rememb
     return;
   }
 
+  if (!window.crypto || !crypto.subtle) {
+    setFormMessage("Secure password hashing isn't available in this browser or context.");
+    return;
+  }
+
   try {
     if (submittedMode === "signup") {
       const existing = await database
@@ -239,7 +275,7 @@ async function handleFirebaseSubmit(submittedMode, name, email, password, rememb
         passwordHash,
         createdAt: firebase.database.ServerValue.TIMESTAMP
       });
-      signIn(name, remember);
+      signIn(name, false);
       return;
     }
 
@@ -258,7 +294,7 @@ async function handleFirebaseSubmit(submittedMode, name, email, password, rememb
     let matchedUser = null;
     snapshot.forEach((child) => {
       const user = child.val();
-      if (user.passwordHash === passwordHash) matchedUser = user;
+      if (user && user.passwordHash === passwordHash) matchedUser = user;
     });
 
     if (!matchedUser) {
@@ -266,7 +302,12 @@ async function handleFirebaseSubmit(submittedMode, name, email, password, rememb
       return;
     }
 
-    signIn(typeof matchedUser.name === "string" ? matchedUser.name : "friend", remember);
+    signIn(
+      typeof matchedUser.name === "string" && matchedUser.name.trim()
+        ? matchedUser.name
+        : "friend",
+      remember
+    );
   } catch (error) {
     const denied = error && (error.code === "PERMISSION_DENIED" || /permission/i.test(error.message || ""));
     setFormMessage(

@@ -1009,3 +1009,167 @@ a:focus-visible {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Refined visual hierarchy and interaction polish */
+.brand-panel {
+  background:
+    radial-gradient(circle at 84% 8%, rgba(255, 255, 255, 0.19), transparent 22%),
+    radial-gradient(circle at 12% 92%, rgba(255, 255, 255, 0.08), transparent 26%),
+    linear-gradient(145deg, #8171df 0%, #6856cd 52%, #4d419e 100%);
+}
+
+.brand {
+  letter-spacing: -0.25px;
+}
+
+.brand-copy {
+  margin-top: clamp(76px, 15vh, 150px);
+}
+
+.brand-copy h1 {
+  text-wrap: balance;
+}
+
+.brand-copy > p:last-child {
+  max-width: 390px;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.form-panel {
+  background:
+    radial-gradient(ellipse at 88% 4%, rgba(105, 87, 217, 0.075), transparent 30%),
+    radial-gradient(ellipse at 8% 100%, rgba(105, 87, 217, 0.035), transparent 34%),
+    linear-gradient(145deg, #fbfbfe, #f4f5fa);
+}
+
+.auth-card {
+  border-color: rgba(226, 228, 237, 0.95);
+  box-shadow:
+    0 34px 90px rgba(35, 39, 67, 0.12),
+    0 10px 28px rgba(35, 39, 67, 0.06);
+}
+
+.auth-header {
+  margin-bottom: 22px;
+}
+
+.auth-kicker {
+  margin-bottom: 7px;
+}
+
+.tabs {
+  border-color: #e5e7ef;
+  background: #f7f8fb;
+}
+
+.tab {
+  min-height: 44px;
+}
+
+.field {
+  margin-bottom: 14px;
+}
+
+.field input {
+  height: 54px;
+  border-radius: 11px;
+  font-size: 15px;
+}
+
+.field input:hover:not(:disabled):not(:focus) {
+  border-color: #c7ccda;
+}
+
+.field input:focus {
+  border-color: #8170d8;
+  box-shadow: 0 0 0 4px rgba(105, 87, 217, 0.1);
+}
+
+.password-toggle {
+  right: 8px;
+}
+
+.form-row {
+  margin-bottom: 18px;
+}
+
+.submit-button {
+  height: 56px;
+  border-radius: 11px;
+  font-size: 15px;
+  letter-spacing: 0.1px;
+}
+
+.form-message {
+  margin-top: 9px;
+}
+
+.dashboard-nav {
+  box-shadow: 0 8px 24px rgba(35, 39, 67, 0.035);
+}
+
+.stat-card {
+  border-color: #e9ecf3;
+}
+
+@media (max-width: 980px) {
+  .brand-copy {
+    margin-top: clamp(96px, 18vh, 160px);
+  }
+}
+
+@media (max-width: 780px) {
+  .brand-panel {
+    background:
+      radial-gradient(circle at 90% 10%, rgba(255, 255, 255, 0.16), transparent 30%),
+      linear-gradient(145deg, #8171df 0%, #6856cd 52%, #4d419e 100%);
+  }
+
+  .brand-copy {
+    margin-top: 28px;
+  }
+
+  .form-panel {
+    background:
+      radial-gradient(ellipse at 100% 0, rgba(105, 87, 217, 0.055), transparent 42%),
+      #fff;
+  }
+
+  .auth-card {
+    box-shadow: none;
+  }
+
+  .field {
+    margin-bottom: 11px;
+  }
+
+  .field input {
+    height: 52px;
+  }
+
+  .submit-button {
+    height: 54px;
+  }
+}
+
+@media (max-width: 480px) {
+  .brand-copy {
+    margin-top: 20px;
+  }
+
+  .brand-copy h1 {
+    max-width: 260px;
+  }
+
+  .tabs {
+    margin-bottom: 18px;
+  }
+
+  .auth-header {
+    margin-bottom: 20px;
+  }
+
+  .form-row {
+    margin-bottom: 16px;
+  }
+}

@@ -89,6 +89,40 @@ The application layer is the JavaScript between the interface and the browser/Fi
 
 The benefits shown in the diagram are practical usability and maintainability improvements: validation catches common input mistakes early; one shared flow supports both account actions; request locking avoids accidental changes while a request is pending; feedback makes errors actionable; and the session flow ties sign-in, remember-me, dashboard, and logout together. These are client-side conveniences, not security controls.
 
+## MARL usage, beliefs, and signal flow
+
+Multi-agent reinforcement learning (MARL) can be used as an extension to model the Nimbus interface as a group of cooperating agents rather than to replace authentication. Each agent can learn a policy while sharing a public belief about the current state of a user interaction. Nimbus currently does not run a MARL model; the following is a design for a future, optional analytics or assistive layer.
+
+- **Belief state:** an estimated, continuously updated view of the interaction, such as whether the user is beginning, correcting, waiting, or completing a login or sign-up flow.
+- **Incoming signals:** form activity, field validation results, selected mode, network progress, Firebase responses, session changes, and logout events.
+- **Outgoing signals:** field guidance, status messages, loading state, mode restrictions, and the dashboard or login result shown to the user.
+- **Agent policies:** separate agents could learn when to request more detail, explain an error, suppress duplicate requests, or reduce interface friction.
+- **Reward:** a design could reward successful, accessible completions while penalizing repeated errors, cancelled work, or unnecessary blocking. No reward must be based on storing or exposing passwords.
+
+```mermaid
+flowchart LR
+    IN["Incoming signals<br/>Inputs, validation, network, session"] --> READ["Signal reader<br/>Normalize observations"]
+    READ --> BELIEF["Shared belief state<br/>Estimate mode and interaction progress"]
+
+    subgraph MARL["Optional MARL policy layer"]
+        GUIDE["Guidance agent"]
+        REQUEST["Request agent"]
+        FEEDBACK["Feedback agent"]
+        GUIDE <--> BELIEF
+        REQUEST <--> BELIEF
+        FEEDBACK <--> BELIEF
+    end
+
+    BELIEF --> MARL
+    MARL --> OUT["Outgoing signals<br/>Messages, loading, modes, dashboard"]
+    OUT --> IN
+    REWARD["Reward and safety constraints"] --> MARL
+```
+
+The main benefit of this approach is adaptive coordination: agents can interpret the same events consistently, divide interaction responsibilities, and learn policies that improve completion and feedback without embedding more authentication logic in the interface. It can also make signal handling more observable, because incoming observations, beliefs, actions, and outcomes remain distinguishable.
+
+This extension is not a security control and must never treat browser storage or a learned interface policy as proof of identity. Any real MARL deployment must use anonymized or aggregated telemetry, explicit consent, Firebase Authentication, secure database rules, and human-overridable actions. Password values and raw authentication responses should not be sent to a model or included in training data.
+
 ## Authentication flow
 
 ```mermaid
